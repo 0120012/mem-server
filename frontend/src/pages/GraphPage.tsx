@@ -75,8 +75,8 @@ function radialLayout(centerUuid: string, centerTitle: string, centerCategory: s
   return { nodes, edges }
 }
 
-// What：按连通组排列有关系的记忆，将孤立记忆放在独立网格。
-// Why：固定卡片间距并省略总览线标签，避免大图遮住标题和关系方向。
+// What：为每个类别布置独立网格，再按行摆放各类别。
+// Why：按完整节点尺寸留出空间，大类别扩展时也不会压住邻组或标题。
 function overviewLayout(memories: NeighborMemory[], relations: GraphOverviewRelation[]): { nodes: Node[]; edges: Edge[] } {
   const groups = new Map<string, NeighborMemory[]>()
   for (const memory of memories) {
@@ -85,24 +85,32 @@ function overviewLayout(memories: NeighborMemory[], relations: GraphOverviewRela
     groups.set(memory.category, group)
   }
   const positions = new Map<string, { x: number; y: number }>()
-  const categories = Array.from(groups)
-  const clusterRadius = Math.max(420, Math.sqrt(memories.length) * 55)
-  categories.forEach(([, group], clusterIndex) => {
-    const clusterAngle = (Math.PI * 2 * clusterIndex) / categories.length - Math.PI / 2
-    const centerX = Math.cos(clusterAngle) * clusterRadius
-    const centerY = Math.sin(clusterAngle) * clusterRadius
+  const columnWidth = 172
+  const rowHeight = 112
+  const clusterGap = 92
+  const wrapWidth = Math.ceil(Math.sqrt(memories.length)) * columnWidth + clusterGap
+  let x = 0
+  let y = 0
+  let rowBottom = 0
+  for (const group of groups.values()) {
+    const columns = Math.ceil(Math.sqrt(group.length * rowHeight / columnWidth))
+    const width = columns * columnWidth
+    if (x > 0 && x + width > wrapWidth) {
+      x = 0
+      y = rowBottom + clusterGap
+    }
     group.forEach((memory, index) => {
-      const angle = index * 2.4
-      const radius = 24 * Math.sqrt(index)
       positions.set(memory.memory_uuid, {
-        x: centerX + Math.cos(angle) * radius,
-        y: centerY + Math.sin(angle) * radius,
+        x: x + (index % columns) * columnWidth,
+        y: y + Math.floor(index / columns) * rowHeight,
       })
     })
-  })
+    x += width + clusterGap
+    rowBottom = Math.max(rowBottom, y + Math.ceil(group.length / columns) * rowHeight)
+  }
   const nodes = memories.map((memory) => {
     const position = positions.get(memory.memory_uuid) ?? { x: 0, y: 0 }
-    return { id: memory.memory_uuid, type: "memoryNode", position, data: { label: memory.title_norm, category: memory.category, isCenter: false } }
+    return { id: memory.memory_uuid, type: "memoryNode", position, data: { label: memory.title_norm, category: memory.category, isCenter: false, overview: true } }
   })
   const edges = relations.map((relation) => ({
     id: relation.relation_uuid,
@@ -119,7 +127,7 @@ function overviewLayout(memories: NeighborMemory[], relations: GraphOverviewRela
 }
 
 // ---- Custom Node ----
-type MemoryNodeData = { label: string; category: string; isCenter: boolean }
+type MemoryNodeData = { label: string; category: string; isCenter: boolean; overview?: boolean }
 function MemoryNode({ id, data, selected }: NodeProps) {
   const d = data as unknown as MemoryNodeData
   const allNodes = useNodes()
@@ -128,7 +136,7 @@ function MemoryNode({ id, data, selected }: NodeProps) {
   const palette = categoryPalette[d.category.toLowerCase()] ?? categoryPalette.github
   const degree = edges.filter((edge) => edge.source === id || edge.target === id).length
   const bubbleSize = d.isCenter ? "size-16" : degree >= 6 ? "size-14" : degree >= 3 ? "size-11" : "size-8"
-  const showLabel = zoom > 0.7 || selected || degree >= 6
+  const showLabel = zoom > 0.7 || selected || (!d.overview && degree >= 6)
   const cluster = allNodes.filter((node) => (node.data as unknown as MemoryNodeData).category === d.category)
   const isClusterAnchor = cluster[0]?.id === id
   const left = Math.min(...cluster.map((node) => node.position.x))
@@ -136,8 +144,8 @@ function MemoryNode({ id, data, selected }: NodeProps) {
   const right = Math.max(...cluster.map((node) => node.position.x + (node.width ?? 150)))
   const bottom = Math.max(...cluster.map((node) => node.position.y + (node.height ?? 76)))
   return (
-    <div className={cn("group relative flex max-w-[150px] cursor-pointer flex-col items-center text-center", selected && "z-10")}>
-      {isClusterAnchor && <div aria-hidden="true" style={{ left: left - cluster[0].position.x - 34, top: top - cluster[0].position.y - 28, width: right - left + 68, height: bottom - top + 56 }} className={cn("pointer-events-none absolute rounded-[45%_55%_58%_42%/48%_42%_58%_52%] border", palette.hull)} />}
+    <div className={cn("group relative flex cursor-pointer flex-col items-center text-center", d.overview ? "w-[150px]" : "max-w-[150px]", selected && "z-10")}>
+      {isClusterAnchor && <div aria-hidden="true" style={{ left: left - cluster[0].position.x - 34, top: top - cluster[0].position.y - 28, width: right - left + 68, height: bottom - top + 56 }} className={cn("pointer-events-none absolute border", d.overview ? "rounded-[32px]" : "rounded-[45%_55%_58%_42%/48%_42%_58%_52%]", palette.hull)} />}
       <span title={d.label} className={cn(
         "relative z-10 rounded-full border border-white/20 shadow-[0_0_24px] transition-transform motion-safe:group-hover:scale-110",
         bubbleSize, palette.bubble,
@@ -496,7 +504,7 @@ export function GraphPage() {
           edgeTypes={edgeTypes}
           fitView
           fitViewOptions={{ padding: 0.4 }}
-          minZoom={0.15}
+          minZoom={center ? 0.15 : 0.05}
           maxZoom={2}
           proOptions={{ hideAttribution: true }}
         >
