@@ -67,8 +67,8 @@ export default function App() {
                 <Route path="/graph" element={<GraphPage />} />
               </Route>
             </Route>
-            <Route path="/" element={<Navigate to="/memories" replace />} />
-            <Route path="*" element={<Navigate to="/memories" replace />} />
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Route>
         </Routes>
       </Suspense>
