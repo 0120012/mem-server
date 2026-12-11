@@ -5,7 +5,7 @@ import { Separator } from "@/components/ui/separator"
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Box, FileText, Clock, LogOut, Menu, X, Monitor, Moon, Sun, ChevronDown, GitBranch, ShieldCheck, Trash2, Folder } from "lucide-react"
+import { LayoutDashboard, Box, FileText, Clock, LogOut, Menu, X, Monitor, Moon, Sun, ChevronDown, GitBranch, ShieldCheck, Trash2, Folder } from "lucide-react"
 import { useState, useEffect } from "react"
 import { cn } from "@/lib/utils"
 import { api } from "@/api/client"
@@ -28,7 +28,7 @@ function getSystemTheme(): "light" | "dark" {
 }
 
 const THEME_KEY = "mem_theme"
-const PROJECT_PATH_RE = /^\/[^/]+\/(memories|changes|graph)(\/.*)?$/
+const PROJECT_PATH_RE = /^\/[^/]+\/(dashboard|memories|changes|graph)(\/.*)?$/
 
 export function Layout() {
   const { activeProject, projects, selectProject, logout } = useAuth()
@@ -128,7 +128,8 @@ export function Layout() {
   const currentPath = `${normalizedPath}${location.search}`
   const categoryFilter = new URLSearchParams(location.search).get("category")?.trim() || ""
   const memoriesActive = normalizedPath === "/memories"
-  const pageTitle = memoriesActive ? (categoryFilter || "记忆") : currentPath === "/changes?filter=trash" ? "回收站" : currentPath === "/changes" ? "待确认" : currentPath === "/graph" ? "图谱" : currentPath === "/auth" ? "授权" : "Mem"
+  const dashboardActive = normalizedPath === "/dashboard"
+  const pageTitle = dashboardActive ? "Dashboard" : memoriesActive ? (categoryFilter || "记忆") : currentPath === "/changes?filter=trash" ? "回收站" : currentPath === "/changes" ? "待确认" : currentPath === "/graph" ? "图谱" : currentPath === "/auth" ? "授权" : "Mem"
   // 当前主题图标组件
   const ThemeIcon = theme === "system" ? Monitor : theme === "dark" ? Moon : Sun
   const mobileSidebarOpen = mobileSidebarState !== "closed"
@@ -176,6 +177,12 @@ export function Layout() {
           </DropdownMenu>
         </div>
         <nav className="flex-1 px-2 py-3 space-y-1">
+          <Link to={projectHref("/dashboard")} aria-current={dashboardActive ? "page" : undefined} className={cn(
+            "flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors",
+            dashboardActive ? "bg-accent text-foreground font-medium" : "text-muted-foreground hover:text-foreground hover:bg-accent/50"
+          )}>
+            <LayoutDashboard aria-hidden="true" className="h-4 w-4" />Dashboard
+          </Link>
           <div className={cn(
             "flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors",
             memoriesActive ? "bg-accent text-foreground font-medium" : "text-muted-foreground hover:text-foreground hover:bg-accent/50"
@@ -254,6 +261,12 @@ export function Layout() {
           </div>
         )}
         <nav className="flex-1 px-2 py-3 space-y-1">
+          <Link to={projectHref("/dashboard")} onClick={closeMobileSidebar} aria-current={dashboardActive ? "page" : undefined} className={cn(
+            "flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors",
+            dashboardActive ? "bg-accent text-foreground font-medium" : "text-muted-foreground hover:text-foreground hover:bg-accent/50"
+          )}>
+            <LayoutDashboard aria-hidden="true" className="h-4 w-4" />Dashboard
+          </Link>
           <div className={cn(
             "flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors",
             memoriesActive ? "bg-accent text-foreground font-medium" : "text-muted-foreground hover:text-foreground hover:bg-accent/50"
