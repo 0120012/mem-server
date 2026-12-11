@@ -1,0 +1,15 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p12
+*.pfx
+node_modules/
+dist/
+dist-ssr/
+*.tsbuildinfo
+logs/
+*.log
