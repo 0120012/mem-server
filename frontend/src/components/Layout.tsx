@@ -5,7 +5,7 @@ import { Separator } from "@/components/ui/separator"
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { FileText, Clock, LogOut, Menu, X, Monitor, Moon, Sun, ChevronDown, GitBranch, ShieldCheck, Trash2, Folder } from "lucide-react"
+import { Box, FileText, Clock, LogOut, Menu, X, Monitor, Moon, Sun, ChevronDown, GitBranch, ShieldCheck, Trash2, Folder } from "lucide-react"
 import { useState, useEffect } from "react"
 import { cn } from "@/lib/utils"
 import { api } from "@/api/client"
@@ -152,12 +152,15 @@ export function Layout() {
     <div className="min-h-screen bg-background flex">
       {/* 左侧栏 */}
       <aside className="hidden sm:flex flex-col w-56 border-r bg-card shrink-0">
-        {/* Logo + Workspace */}
-        <div className="h-12 border-b flex items-center">
-          <Link to={projectHref("/memories")} className="h-12 w-12 shrink-0 border-r flex items-center justify-center text-sm font-bold text-foreground hover:bg-accent/50 transition-colors">Mem</Link>
+        {/* 品牌和项目切换分行，保持导航层级清晰。 */}
+        <div className="border-b px-3 pb-4 pt-5">
+          <Link to={projectHref("/memories")} className="mb-5 flex items-center gap-3 rounded-md px-2 py-1 text-foreground transition-opacity hover:opacity-80">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border bg-muted"><Box aria-hidden="true" className="size-5" /></span>
+            <span className="text-xl font-semibold tracking-tight">Mem</span>
+          </Link>
           <DropdownMenu open={projectOpen} onOpenChange={setProjectOpen}>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-12 min-w-0 flex-1 rounded-none justify-start px-3 text-sm font-medium">
+              <Button variant="ghost" size="sm" className="h-10 w-full min-w-0 justify-start rounded-lg border bg-muted/60 px-3 text-sm font-medium">
                 <span className="truncate">{activeProject?.display_name || "选择项目"}</span>
                 <ChevronDown className="h-3 w-3 text-muted-foreground ml-auto shrink-0" />
               </Button>
@@ -227,12 +230,18 @@ export function Layout() {
         "fixed inset-y-0 left-0 z-50 w-56 bg-card border-r flex flex-col sm:hidden transition-transform duration-200",
         mobileSidebarOpen ? "translate-x-0" : "-translate-x-full"
       )}>
-        <div className="h-12 flex items-center justify-between px-4 border-b">
-          <Button variant="ghost" size="sm" aria-label="切换工作区" aria-expanded={mobileProjectOpen} onClick={toggleMobileProjects} className="h-9 min-w-0 flex-1 justify-start px-2 text-sm font-semibold">
+        <div className="flex h-20 items-center justify-between px-4">
+          <Link to={projectHref("/memories")} onClick={closeMobileSidebar} className="flex items-center gap-3 text-foreground">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border bg-muted"><Box aria-hidden="true" className="size-5" /></span>
+            <span className="text-xl font-semibold tracking-tight">Mem</span>
+          </Link>
+          <Button variant="ghost" size="icon" aria-label="关闭侧栏" onClick={closeMobileSidebar}><X className="h-4 w-4" /></Button>
+        </div>
+        <div className="border-b px-3 pb-4">
+          <Button variant="ghost" size="sm" aria-label="切换工作区" aria-expanded={mobileProjectOpen} onClick={toggleMobileProjects} className="h-10 w-full min-w-0 justify-start rounded-lg border bg-muted/60 px-3 text-sm font-medium">
             <span className="truncate">{activeProject?.display_name || "选择项目"}</span>
             <ChevronDown className={cn("h-3 w-3 text-muted-foreground ml-auto shrink-0 transition-transform", mobileProjectOpen && "rotate-180")} />
           </Button>
-          <Button variant="ghost" size="icon" onClick={closeMobileSidebar}><X className="h-4 w-4" /></Button>
         </div>
         {mobileProjectOpen && (
           <div className="border-b px-2 py-2">
