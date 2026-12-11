@@ -35,7 +35,7 @@ export function Layout() {
   const navigate = useNavigate()
   const location = useLocation()
   const [mobileSidebarState, setMobileSidebarState] = useState<MobileSidebarState>("closed")
-  const [closedMemoryProjectId, setClosedMemoryProjectId] = useState("")
+  const [openMemoryProjectId, setOpenMemoryProjectId] = useState("")
   const [pendingChangeState, setPendingChangeState] = useState({ projectId: "", count: 0 })
   const [projectOpen, setProjectOpen] = useState(false)
   const [theme, setTheme] = useState<Theme>(() => {
@@ -52,7 +52,7 @@ export function Layout() {
   }, [theme])
 
   const activeProjectId = activeProject?.project_id || ""
-  const memoryOpen = Boolean(activeProjectId) && closedMemoryProjectId !== activeProjectId
+  const memoryOpen = Boolean(activeProjectId) && openMemoryProjectId === activeProjectId
   const memoryCategories = activeProject?.categories || []
 
   useEffect(() => {
@@ -118,7 +118,7 @@ export function Layout() {
 
   const handleMemoryToggle = () => {
     const nextOpen = !memoryOpen
-    setClosedMemoryProjectId(nextOpen ? "" : activeProjectId)
+    setOpenMemoryProjectId(nextOpen ? activeProjectId : "")
   }
 
   const projectPathMatch = location.pathname.match(PROJECT_PATH_RE)
