@@ -15,7 +15,7 @@ export function LoginPage() {
   const [loading, setLoading] = useState(false)
 
   if (!isLoading && isLoggedIn) {
-    return <Navigate to="/memories" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -25,7 +25,7 @@ export function LoginPage() {
     const result = await login(key)
     setLoading(false)
     if (result.success) {
-      navigate("/memories")
+      navigate("/dashboard")
     } else {
       setError(result.error || "认证失败")
     }
