@@ -3,7 +3,7 @@
 - 日期：2026-12-09
 - 状态：v1 已定版，作为实施基线；代码、演示数据与部署尚未实施。
 - 目标岗位：AI 应用开发工程师。
-- 唯一主文件：`/Users/vw/Downloads/IT_MVP/ai_application_engineer_mvp_plan.md`。
+- 唯一主文件：本仓库根目录的 `ai_application_engineer_mvp_plan.md`。
 - MEM012 Git 基线：`60d461aefcd754d450aa9d075772c25cbc5ec6b3`；本轮开始时工作区无未提交改动。
 - Python 应用与展示前端使用独立项目目录和 Git 仓库，编码前另记基线；求职资料目录只维护计划与资料。
 - 原始方向：复用 MEM012，参考 RAGFlow 补齐文档能力，并用 Python 后端与独立展示站呈现 AI 应用开发成果。
