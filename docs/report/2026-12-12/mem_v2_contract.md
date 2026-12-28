@@ -339,6 +339,12 @@ Python 实现现有 Server API，保留 `mem_session` 与 `X-Mem-Project` 语义
 
 保留现有记忆表所在 schema、结构、UUID、状态、revision/hash、索引与向量维度；Python 与 Rust CLI 使用同一兼容数据库。新增六张业务表位于 `mem` schema，Alembic 仅管理这些新增表，不重建现有记忆表。Python 账号须具有原 API 所需的记忆表与 `mem.*` 权限；测试使用独立库或兼容副本。
 
+迁移与权限实现设计（2026-12-23 补充）：
+
+- Alembic 的 metadata、schema 过滤及 autogenerate 限定六张 mem 业务表；技术版本表使用 `mem.alembic_version`，不计入六张业务表。现有 public 表、函数和触发器继续由 Rust 建库/迁移规则维护。
+- 迁移使用当前 profile 的运行账号，使新增表与 identity sequence 归属明确；若后续使用不同迁移账号，须显式授予运行账号表 DML、schema USAGE 与所需 sequence 权限，并在实表验收中确认。
+- 阶段 0 准备 mem schema，并用完整回滚的事务探针验证运行账号能力；阶段 2 创建实际业务表；阶段 5 核验迁移产物的实际权限与 C01–C10 跨端运行结果。探针和设计不替代后续实表或运行验收。
+
 ### 4.0 已核对的现有表与 CLI 数据边界（P0-2a）
 
 - 详细表结构、创建/更新/审核/回收站、revision/hash、向量与检索规则，以及测试库准备清单、10 条交叉用例与两条合成样本见 `docs/report/2026-12-18/postgres_cli_compatibility.md`。

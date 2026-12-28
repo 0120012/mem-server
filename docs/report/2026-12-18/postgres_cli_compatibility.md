@@ -2,7 +2,8 @@
 
 - **日期**：2026-12-18。
 - **源码基线**：`mem012@102cb337f3f340a68c45a2b78111a9511b8b1bd2`。
-- **本轮结果**：P0-2a 源码规则、测试库准备清单与交叉读写样本已完成；用户确认测试库稍后配置，未建库、未运行交叉读写。
+- **2026-12-18 结果**：P0-2a 源码规则、测试库准备清单与交叉读写样本已完成；用户确认测试库稍后配置，未建库、未运行交叉读写。
+- **2026-12-23 阶段 0 验收**：兼容设计与 demo 就绪检查通过，见 [验收报告](../2026-12-23/phase0_acceptance.md)；包括现有记忆库核验、空 mem schema、完整回滚的 CRUD/identity sequence 探针和 Rust CLI 只读就绪检查。实表迁移及跨端运行保留阶段 2/5，当前未执行。
 - **实施计划**：`docs/cook/2026-12-18/dev_implementation_plan.md`；接口契约：`docs/report/2026-12-12/mem_v2_contract.md`。
 
 ## 1. 现有 PostgreSQL 数据模型
@@ -40,18 +41,28 @@
 - **检索故障**：CLI 单路/重排失败可返回部分结果与顶层 error，双路失败为 `state:error`；不改 Rust 输出协议。Python 新增搜索 API 的 data.errors 与问答拒答规则仍按接口契约单独实现。
 - **文件入库扩展**：只在内部记忆服务新增整篇事务，不改变普通创建/审核或 Rust CLI；最终向量 source_revision 必须匹配发布后的主体 revision，投影和来源映射与 ready 一起提交。
 
-## 3. 测试库准备清单（均待执行）
+## 3. 阶段 0 测试环境就绪与验证设计（2026-12-23 已验收）
 
-- [ ] 按现有 Rust 建库/迁移流程准备独立 `demo` profile、`mem_demo` 库及对应账号；测试多 profile/share 时使用额外的隔离测试目标。
-- [ ] 核验九张 public 表、字段/约束/外键/索引、normalize_title 与 revision 触发器，以及 vector/pg_trgm/AGE；记录实际 Rust CLI 版本和数据库版本。
-- [ ] 复用既有 embeddings/rerank 配置语义，核验模型、维度、距离阈值和重排阈值；独立测试配置保留 server 鉴权及 client.base_url 的含义。
-- [ ] 在测试库新增 mem schema；运行账号具备 public 与 mem 的所需 DML、schema USAGE 和 identity sequence 权限，Alembic 仅管理新增业务表。
-- [ ] 准备两条下述合成记忆，保存运行时返回的 UUID/revision/hash；后续 Python API 实现后执行交叉读写，不以源码核对代替运行结果。
-- [ ] 归档命令、配置字段、原始响应与断言结果；测试资料维护范围仅为该隔离测试目标。
+- [x] 用户已准备独立 `demo` profile，当前配置指向 `mem_demo`；已连通并核验现有运行账号权限（2026-12-23）。
+- [x] 明确演示与当前工程实现可先只使用 demo；跨 profile/share 的额外隔离目标在 P5-1a 运行 C07 前准备，当前 mem profile 尚未加入配置。
+- [x] 核验九张 public 表、字段/约束/外键/索引、normalize_title 与 revision 触发器，以及 vector/pg_trgm/AGE；记录 Rust CLI 2.6.0、二进制 SHA-256 和 PostgreSQL 18.6，两个标题规范化样本通过（2026-12-23）。
+- [x] 现有配置可由 demo Rust CLI 正常加载；embedding 模型/维度/最大距离为 BAAI/bge-m3、1024、0.47，rerank 模型/最低分为 BAAI/bge-reranker-v2-m3、0.4；server 鉴权及 client.base_url 沿用原契约。Provider 可用性和检索行为保留阶段 5。
+- [x] 在 demo 测试库创建空 mem schema，当前运行账号持有，USAGE/CREATE 有效；现有 public DML/USAGE 与 identity sequence 权限已确认（2026-12-23）。
+- [x] 在 mem 内以事务探针实测 INSERT/SELECT/UPDATE/DELETE 与 identity sequence USAGE/SELECT/UPDATE，全部通过；探针表/序列回滚移除，schema 对象数 0 → 0。实际业务表迁移与权限分别保留 P2-1/P5-1b。
+- [x] 固定下文两条合法 JSON 输入 A/B，core 分类可用；A 用于 Rust CLI 创建，B 用于 Python 创建。实际创建与 UUID/revision/hash 采集保留 C01/C02 的阶段 5 运行，避免提前创建 B 改变 C02 起始条件。
+- [x] 归档配置字段、接口静态对照、权限探针与 CLI 就绪命令/原始响应/断言；资料维护范围仅为 demo 测试目标，见阶段 0 验收报告。
 
-当前配置尚无 demo；DBX 钥匙串访问失败，环境未安装 psql。按用户确认，本轮交付清单，不创建或修改数据库。
+2026-12-18：当时配置尚无 demo，DBX 钥匙串访问失败，环境未安装 psql；按用户确认交付清单，不创建或修改数据库。
 
-## 4. 交叉读写用例（均未运行）
+2026-12-23：demo 已配置；DBX 仍受钥匙串限制，改用临时 uv/psycopg 完成核验和 schema 准备，随后完成全部回滚的 CRUD/identity sequence 探针与 Rust CLI 就绪检查。阶段 0 设计与就绪验收通过，没有留下探针对象或数据。
+
+### 3.1 后续实现与运行验收（全部待执行）
+
+- [ ] P2-1：由 Alembic 创建六张 mem 业务表与技术版本表。
+- [ ] P5-1b：核验实际迁移对象的 DML、schema USAGE 与 identity sequence 权限。
+- [ ] P5-1a：实际创建 A/B、采集 UUID/revision/hash 并运行 C01–C10；C07 跨 profile 部分先准备额外隔离目标。
+
+## 4. 交叉读写用例（阶段 5 执行，当前均未运行）
 
 | ID | 操作顺序 | 验收点 |
 | --- | --- | --- |

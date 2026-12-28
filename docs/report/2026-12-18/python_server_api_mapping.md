@@ -2,6 +2,8 @@
 
 - **日期**：2026-12-18；基于 P0-1/P0-2a 的源码核对结果。
 - **本项交付**：31 个现有 Server 方法/路径与 11 个新增方法/路径的设计映射、服务职责和事务边界；工程及代码由阶段 1 单独实现。
+- **2026-12-23 复核**：当前 Rust 31 个方法/路径与映射一致，前端 27 个封装无缺失，新增设计仍为 11 个方法/路径，见 [阶段 0 验收](../2026-12-23/phase0_acceptance.md)。
+- **连接池实现设计补充**：Python 按 profile 延迟创建并复用一个池，服务/仓储共享该池，初始限制最多 2 并发连接、获取超时 10 秒，不新增原配置必填字段。当前 Rust 基线为 max=2、min=0、idle timeout=60 秒、acquire timeout=10 秒；其相对原源码基线的变化未改变路由或协议。
 - **依据**：`docs/report/2026-12-12/mem_v2_contract.md`、`docs/report/2026-12-18/postgres_cli_compatibility.md`；执行进度见 `docs/cook/2026-12-18/dev_implementation_plan.md`。
 
 ## 1. 最小模块划分

@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 !.env.sample
+config.toml
 *.pem
 *.key
 *.p12
